@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
 import content from "./../content/doula/homepage.json";
+import TestimonialList from "../components/TestimonialList.astro";
 const images = import.meta.glob('../assets/doula/*', { eager: true }) as Record<string, { default: ImageMetadata }>;
 const heroImage = images[content.image]?.default;
 ---
@@ -44,9 +45,9 @@ const heroImage = images[content.image]?.default;
     <div class="w-full md:w-1/2 px-5 md:px-0 grid gap-4 md:gap-6">
       <div class="grid gap-1">
         <p class="text-sm font-medium uppercase tracking-tight">{content.eyebrow}</p>
-        <p class="text-3xl md:text-4xl font-extralight">
+        <h2 class="text-3xl md:text-4xl font-extralight">
           {content.oneLinerText}
-        </p>
+        </h2>
       </div>
       <hr class="border-t border-accent" />
       <p class="text-base md:text-lg">
@@ -60,4 +61,5 @@ const heroImage = images[content.image]?.default;
       </a>
     </div>
   </section>
+  <TestimonialList subheading="Client Testimonials" class="md:mt-10 lg:mt-16" />
 </BaseLayout>

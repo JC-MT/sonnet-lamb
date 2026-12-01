@@ -22,6 +22,7 @@ if (isActingSite) {
   links = [
     { href: "/aboutme", label: "About Me" },
     { href: "/services", label: "Services" },
+    { href: "/testimonials", label: "Testimonials" },
     { href: "/contact", label: "Contact" },
     { href: `/acting`, label: `Acting` },
   ];
@@ -63,19 +64,21 @@ const hamburgerSharedClasses =
         );
       })
     }
-    { !isActingSite ? (
-      <li
-        style={`transition-delay: ${links.length * 50}ms;`}
-        class="md:hidden translate-y-[100vh] bottom-0 relative flex justify-center opacity-0 px-5 group-[[data-active='true']]:opacity-100 group-[[data-active='true']]:translate-y-[35vh] transform-all md:translate-y-0 md:opacity-100 duration-300 ease-hamburger"
-      >
-        <a
-          class="h-12 w-fit transition-all duration-300 rounded-[50px] hover:bg-accent border hover:text-white border-accent px-5 py-2.5 text-center"
-          href='/contact'
+    {
+      !isActingSite ? (
+        <li
+          style={`transition-delay: ${links.length * 50}ms;`}
+          class="md:hidden translate-y-[100vh] bottom-0 relative flex justify-center opacity-0 px-5 group-[[data-active='true']]:opacity-100 group-[[data-active='true']]:translate-y-[35vh] transform-all md:translate-y-0 md:opacity-100 duration-300 ease-hamburger"
         >
-          Schedule an Interview
-        </a>
-      </li>
-    ) : null }
+          <a
+            class="h-12 w-fit transition-all duration-300 rounded-[50px] hover:bg-accent border hover:text-white border-accent px-5 py-2.5 text-center"
+            href="/contact"
+          >
+            Schedule an Interview
+          </a>
+        </li>
+      ) : null
+    }
   </ul>
   <figure
     id="menu-trigger"
@@ -148,7 +151,8 @@ const hamburgerSharedClasses =
 
     updateTheme = () => {
       const { pathname } = window.location;
-      const isActing = pathname === "/acting" || pathname.startsWith("/acting/");
+      const isActing =
+        pathname === "/acting" || pathname.startsWith("/acting/");
       document.documentElement.dataset.theme = isActing ? "acting" : "earthy";
     };
 
