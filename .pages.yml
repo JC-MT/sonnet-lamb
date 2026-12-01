@@ -34,6 +34,21 @@ components:
       - name: cost
         label: Cost
         type: string
+  testimonial:
+    type: object
+    label: Testimonial
+    fields:
+      - name: author
+        label: Author
+        type: text
+      - name: birth_type
+        label: Birth Type
+        type: text
+      - name: quote
+        label: Quote
+        type: rich-text
+        options:
+          format: html
   credential:
     type: object
     label: Credentials
@@ -164,17 +179,13 @@ content:
     type: file
     path: src/content/doula/testimonial.json
     fields:
-      - name: author
-        label: Author
-        type: text
-      - name: birth_type
-        label: Birth Type
-        type: text
-      - name: quote
-        label: Quote
-        type: rich-text
-        options:
-          format: html
+      - name: testimonials
+        label: Testimonials
+        component: testimonial
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{author}"
       - name: seo
         component: seo
         label: Meta
