@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import TestimonialList from "../components/TestimonialList.astro";
+import content from "../content/doula/testimonial.json";
+---
+
+<BaseLayout title={content.seo.title} description={content.seo.description}>
+  <TestimonialList heading="Client Testimonials" />
+</BaseLayout>

@@ -1,0 +1,95 @@
+---
+import content from "../content/doula/testimonial.json";
+
+type Testimonial = {
+  author: string;
+  birth_type?: string;
+  quote: string;
+};
+
+interface Props {
+  /** Defaults to every testimonial in testimonial.json */
+  testimonials?: Testimonial[];
+  /** Show only the first N testimonials (e.g. a teaser on the homepage) */
+  limit?: number;
+  heading?: string;
+  subheading?: string;
+  /** Rendered as a link below the list when set, e.g. "/testimonials" */
+  ctaHref?: string;
+  ctaText?: string;
+  class?: string;
+}
+
+const {
+  testimonials = content.testimonials,
+  limit,
+  heading,
+  subheading,
+  ctaHref,
+  ctaText = "Read more reviews",
+  class: className,
+} = Astro.props;
+
+const items = limit ? testimonials.slice(0, limit) : testimonials;
+
+// The CMS stores birth type as "(First Time Mom, hospital induction)" —
+// drop the wrapping parentheses so it reads as a subtitle.
+const formatBirthType = (value?: string) =>
+  value
+    ?.trim()
+    .replace(/^\((.*)\)$/, "$1")
+    .trim();
+---
+
+<section class:list={["max-w-6xl mx-auto px-5 pb-10 text-fg", className]}>
+  {
+    heading && (
+      <h1 class="text-3xl md:text-5xl font-extralight text-center tracking-tight">
+        {heading}
+      </h1>
+    )
+  }
+  {
+    subheading && (
+      <h2 class="text-2xl md:text-4xl font-extralight md:text-center tracking-tight">
+        {subheading}
+      </h2>
+    )
+  }
+  <ul class="grid gap-x-5 md:gap-x-10 md:grid-cols-2">
+    {
+      items.map(({ author, birth_type, quote }: Testimonial) => (
+        <li class="py-5 md:py-10 border-b border-accent/40">
+          <figure class="grid gap-4">
+            <figcaption class="grid gap-1">
+              <p class="text-2xl md:text-3xl font-extralight tracking-tight">
+                {author}
+              </p>
+              {birth_type && (
+                <p class="text-xs md:text-sm text-muted capitalize">
+                  {formatBirthType(birth_type)}
+                </p>
+              )}
+            </figcaption>
+            <blockquote
+              class="grid gap-3 text-base/relaxed text-pretty [&>p:first-child]:before:content-['“'] [&>p:last-child]:after:content-['”']"
+              set:html={quote.replaceAll("&nbsp;", " ").trim()}
+            />
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    ctaHref && (
+      <div class="flex justify-center mt-10">
+        <a
+          class="transition-colors duration-300 rounded-full hover:bg-accent border hover:text-white border-accent px-5 py-2.5 text-center"
+          href={ctaHref}
+        >
+          {ctaText}
+        </a>
+      </div>
+    )
+  }
+</section>
