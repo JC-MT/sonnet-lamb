@@ -60,21 +60,18 @@ const formatBirthType = (value?: string) =>
     {
       items.map(({ author, birth_type, quote }: Testimonial) => (
         <li class="py-5 md:py-10 border-b border-accent/40">
-          <figure class="grid gap-4">
-            <figcaption class="grid gap-1">
-              <p class="text-2xl md:text-3xl font-extralight tracking-tight">
-                {author}
-              </p>
+          <figure class="grid">
+            <blockquote
+              class="grid italic gap-3 text-base/relaxed text-pretty [&>p:first-child]:before:content-['“'] [&>p:last-child]:after:content-['”']"
+              set:html={quote.replaceAll("&nbsp;", " ").trim() + " - " + author}
+            />
+            <figcaption class="grid">
               {birth_type && (
                 <p class="text-xs md:text-sm text-muted capitalize">
                   {formatBirthType(birth_type)}
                 </p>
               )}
             </figcaption>
-            <blockquote
-              class="grid gap-3 text-base/relaxed text-pretty [&>p:first-child]:before:content-['“'] [&>p:last-child]:after:content-['”']"
-              set:html={quote.replaceAll("&nbsp;", " ").trim()}
-            />
           </figure>
         </li>
       ))

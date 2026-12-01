@@ -2,8 +2,38 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import TestimonialList from "../components/TestimonialList.astro";
 import content from "../content/doula/testimonial.json";
+
+const siteUrl = Astro.site!.href.replace(/\/$/, "");
+
+// Quotes are CMS rich-text HTML; reviewBody must be plain text.
+const toPlainText = (html: string) =>
+  html
+    .replace(/<\/p>\s*<p>/g, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+
+// Same @id as the LocalBusiness in Head.astro, so Google merges these
+// reviews into that entity instead of seeing a second business.
+const reviewsJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": `${siteUrl}#business`,
+  review: content.testimonials.map(({ author, quote }) => ({
+    "@type": "Review",
+    author: { "@type": "Person", name: author.trim() },
+    reviewBody: toPlainText(quote),
+  })),
+};
 ---
 
 <BaseLayout title={content.seo.title} description={content.seo.description}>
   <TestimonialList heading="Client Testimonials" />
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(reviewsJsonLd)}
+  />
 </BaseLayout>
