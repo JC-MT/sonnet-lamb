@@ -159,3 +159,22 @@ content:
       - name: seo
         component: seo
         label: Meta
+  - name: testimonials
+    label: Testimonials
+    type: file
+    path: src/content/doula/testimonial.json
+    fields:
+      - name: author
+        label: Author
+        type: text
+      - name: birth_type
+        label: Birth Type
+        type: text
+      - name: quote
+        label: Quote
+        type: rich-text
+        options:
+          format: html
+      - name: seo
+        component: seo
+        label: Meta
