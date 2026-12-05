@@ -1,120 +1,70 @@
 ---
-const { images, scrollAmount } = Astro.props;
+type GalleryImage = { src: string; alt: string };
+
+interface Props {
+  images: GalleryImage[];
+  /** Accessible name for the carousel, e.g. the section heading */
+  label?: string;
+}
+
+const { images = [], label = "Image gallery" } = Astro.props;
+
+const arrowClass =
+  "absolute top-1/2 z-10 grid size-12 -translate-y-1/2 place-items-center rounded-full fill-white drop-shadow-md transition-opacity duration-300 hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-0 group-data-[overflowing=false]:hidden";
 ---
 
-<gallery-images class="relative w-full block">
-  <button
-    data-direction="prev"
-    type="button"
-    class="rotate-180 absolute drop-shadow-xs w-6 h-10 top-[calc(50%-14px)] left-8 fill-white hover:cursor-pointer"
-    aria-label="Previous Item"
-    tabindex="0"
-  >
-    <svg width="24" height="40" viewBox="0 0 24 40">
-      <path
-        d="M857.005,231.479L858.5,230l18.124,18-18.127,18-1.49-1.48L873.638,248Z"
-        transform="translate(-855 -230)"></path>
-    </svg>
-  </button>
-  <button
-    data-direction="next"
-    type="button"
-    class="absolute drop-shadow-xs w-6 h-10 top-[calc(50%-14px)] right-8 fill-white hover:cursor-pointer"
-    aria-label="Next Item"
-    tabindex="0"
-  >
-    <svg width="24" height="40" viewBox="0 0 24 40">
-      <path
-        d="M857.005,231.479L858.5,230l18.124,18-18.127,18-1.49-1.48L873.638,248Z"
-        transform="translate(-855 -230)"></path>
-    </svg>
-  </button>
+<snap-slider
+  data-align="center"
+  class="group relative block w-full"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={label}
+>
   <div
-    data-scroll={scrollAmount}
-    data-slider
-    class="flex gap-7 snap-mandatory snap-x overflow-x-auto w-full h-[500px] sm:h-[600px]"
+    data-slider-track
+    tabindex="0"
+    class="flex h-[500px] w-full snap-x snap-mandatory gap-7 overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:h-[600px] [&::-webkit-scrollbar]:hidden"
   >
     {
-      images?.map(
-        (image: {
-          src: string | null | undefined;
-          alt: string | null | undefined;
-        }) => (
-          <img
-            class="snap-center object-cover min-w-full max-w-full sm:min-w-auto"
-            src={image.src}
-            alt={image.alt}
-            width="auto"
-            height="auto"
-            loading="lazy"
-          />
-        ),
-      )
+      images.map((image: GalleryImage, index: number) => (
+        <img
+          class="min-w-full max-w-full snap-center object-cover sm:min-w-auto"
+          src={image.src}
+          alt={image.alt}
+          loading={index === 0 ? "eager" : "lazy"}
+          decoding="async"
+          draggable="false"
+        />
+      ))
     }
   </div>
-</gallery-images>
+  <button
+    data-slider-prev
+    type="button"
+    class:list={[arrowClass, "left-2 sm:left-5"]}
+    aria-label="Previous image"
+    disabled
+  >
+    <svg class="h-10 w-6 rotate-180" viewBox="0 0 24 40" aria-hidden="true">
+      <path
+        d="M857.005,231.479L858.5,230l18.124,18-18.127,18-1.49-1.48L873.638,248Z"
+        transform="translate(-855 -230)"></path>
+    </svg>
+  </button>
+  <button
+    data-slider-next
+    type="button"
+    class:list={[arrowClass, "right-2 sm:right-5"]}
+    aria-label="Next image"
+  >
+    <svg class="h-10 w-6" viewBox="0 0 24 40" aria-hidden="true">
+      <path
+        d="M857.005,231.479L858.5,230l18.124,18-18.127,18-1.49-1.48L873.638,248Z"
+        transform="translate(-855 -230)"></path>
+    </svg>
+  </button>
+</snap-slider>
 
 <script>
-  class Gallery extends HTMLElement {
-    private prevButton: HTMLButtonElement | null;
-    private nextButton: HTMLButtonElement | null;
-    private slider: HTMLElement | null;
-
-    constructor() {
-      super();
-      this.prevButton = null;
-      this.nextButton = null;
-      this.slider = null;
-    }
-
-    connectedCallback() {
-      this.prevButton = this.querySelector('button[data-direction="prev"]');
-      this.nextButton = this.querySelector('button[data-direction="next"]');
-      this.slider = this.querySelector("[data-slider]");
-
-      if (this.nextButton && this.prevButton && this.slider) {
-        this.prevButton.addEventListener("click", this.handleNavigationClick);
-        this.nextButton.addEventListener("click", this.handleNavigationClick);
-      }
-    }
-
-    handleNavigationClick = (e: MouseEvent) => {
-      const button = e.currentTarget as HTMLButtonElement;
-      if (button) {
-        const { direction } = button.dataset;
-        if (direction === "next" || direction === "prev") this.scrollSlider(direction);
-      }
-    };
-
-    scrollSlider(direction: "next" | "prev") {
-      if (this.slider && direction) {
-        const operation = {
-          next: this.slider.scrollLeft + Number(this.slider.dataset.scroll),
-          prev: this.slider.scrollLeft - Number(this.slider.dataset.scroll),
-        };
-
-        this.slider.scrollTo({
-          left: operation[direction],
-          behavior: "smooth",
-        });
-      }
-    }
-
-    disconnectedCallback() {
-      if (this.prevButton) {
-        this.prevButton.removeEventListener(
-          "click",
-          this.handleNavigationClick,
-        );
-      }
-      if (this.nextButton) {
-        this.nextButton.removeEventListener(
-          "click",
-          this.handleNavigationClick,
-        );
-      }
-    }
-  }
-
-  customElements.define("gallery-images", Gallery);
+  import "../scripts/snap-slider";
 </script>

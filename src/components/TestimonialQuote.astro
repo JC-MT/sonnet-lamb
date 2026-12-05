@@ -1,0 +1,40 @@
+---
+interface Props {
+  author: string;
+  birth_type?: string;
+  quote: string;
+  layout?: "slider" | "grid";
+}
+
+const { author, birth_type, quote, layout } = Astro.props;
+
+// The CMS stores birth type as "(First Time Mom, hospital induction)" —
+// drop the wrapping parentheses so it reads as a subtitle.
+const birthType = birth_type
+  ?.trim()
+  .replace(/^\((.*)\)$/, "$1")
+  .trim();
+---
+
+<figure class="grid gap-4">
+  <read-more class="grid gap-2" data-limit="400" data-layout={layout}>
+    <blockquote
+      data-quote
+      class="grid italic gap-1 text-base/relaxed text-pretty overflow-hidden transition-[height] duration-300 ease-out motion-reduce:transition-none [&>p:first-child]:before:content-['“'] [&:not([data-collapsed])>p:last-child]:after:content-['”']"
+      set:html={quote.replaceAll("&nbsp;", " ").trim()}
+    />
+    <button
+      type="button"
+      data-toggle
+      aria-expanded="false"
+      hidden
+      class={`${layout === "grid" ? "md:hidden" : ""} text-accent not-italic justify-self-start text-sm underline underline-dotted underline-offset-2 cursor-pointer`}
+    >
+      Read more
+    </button>
+  </read-more>
+  <figcaption class="grid">
+    <p class="text-sm md:text-base">{author}</p>
+    {birthType && <p class="text-xs md:text-sm capitalize">{birthType}</p>}
+  </figcaption>
+</figure>
