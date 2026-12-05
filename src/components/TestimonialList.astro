@@ -1,5 +1,6 @@
 ---
 import content from "../content/doula/testimonial.json";
+import TestimonialQuote from "./TestimonialQuote.astro";
 
 type Testimonial = {
   author: string;
@@ -12,6 +13,8 @@ interface Props {
   testimonials?: Testimonial[];
   /** Show only the first N testimonials (e.g. a teaser on the homepage) */
   limit?: number;
+  /** "slider" is a swipeable carousel; "grid" lists every testimonial */
+  layout?: "slider" | "grid";
   heading?: string;
   subheading?: string;
   /** Rendered as a link below the list when set, e.g. "/testimonials" */
@@ -23,6 +26,7 @@ interface Props {
 const {
   testimonials = content.testimonials,
   limit,
+  layout = "slider",
   heading,
   subheading,
   ctaHref,
@@ -32,13 +36,8 @@ const {
 
 const items = limit ? testimonials.slice(0, limit) : testimonials;
 
-// The CMS stores birth type as "(First Time Mom, hospital induction)" —
-// drop the wrapping parentheses so it reads as a subtitle.
-const formatBirthType = (value?: string) =>
-  value
-    ?.trim()
-    .replace(/^\((.*)\)$/, "$1")
-    .trim();
+const navButtonClass =
+  "grid size-10 place-items-center rounded-full border border-accent transition-colors duration-300 hover:cursor-pointer hover:bg-accent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-30";
 ---
 
 <section class:list={["max-w-6xl mx-auto px-5 pb-10 text-fg", className]}>
@@ -56,27 +55,85 @@ const formatBirthType = (value?: string) =>
       </h2>
     )
   }
-  <ul class="grid gap-x-5 md:gap-x-10 md:grid-cols-2">
-    {
-      items.map(({ author, birth_type, quote }: Testimonial) => (
-        <li class="py-5 md:py-10 border-b border-accent/40">
-          <figure class="grid">
-            <blockquote
-              class="grid italic gap-3 text-base/relaxed text-pretty [&>p:first-child]:before:content-['“'] [&>p:last-child]:after:content-['”']"
-              set:html={quote.replaceAll("&nbsp;", " ").trim() + " - " + author}
-            />
-            <figcaption class="grid">
-              {birth_type && (
-                <p class="text-xs md:text-sm text-muted capitalize">
-                  {formatBirthType(birth_type)}
-                </p>
-              )}
-            </figcaption>
-          </figure>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    layout === "slider" ? (
+      <snap-slider
+        class="group mt-5 block md:mt-10"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={heading ?? subheading ?? "Client testimonials"}
+      >
+        <ul
+          data-slider-track
+          tabindex="0"
+          class="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:gap-10 [&::-webkit-scrollbar]:hidden"
+        >
+          {items.map((testimonial: Testimonial) => (
+            <li class="shrink-0 basis-full snap-start md:basis-[calc(50%-1.25rem)]">
+              <TestimonialQuote {...testimonial} layout={layout} />
+            </li>
+          ))}
+        </ul>
+        <div class="mt-5 flex items-center justify-center gap-4 md:mt-8 group-data-[overflowing=false]:hidden">
+          <button
+            data-slider-prev
+            type="button"
+            class={navButtonClass}
+            aria-label="Previous testimonial"
+            disabled
+          >
+            <svg
+              class="size-4 rotate-180"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="m9 4 8 8-8 8" />
+            </svg>
+          </button>
+          <div class="flex">
+            {items.map((_: Testimonial, index: number) => (
+              <button
+                data-slider-dot={index}
+                type="button"
+                class="group/dot grid size-6 place-items-center hover:cursor-pointer"
+                aria-label={`Go to testimonial ${index + 1}`}
+              >
+                <span class="size-2.5 rounded-full border border-accent transition-colors duration-300 group-data-active/dot:bg-accent" />
+              </button>
+            ))}
+          </div>
+          <button
+            data-slider-next
+            type="button"
+            class={navButtonClass}
+            aria-label="Next testimonial"
+          >
+            <svg
+              class="size-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="m9 4 8 8-8 8" />
+            </svg>
+          </button>
+        </div>
+      </snap-slider>
+    ) : (
+      <ul class="grid gap-x-5 md:gap-x-10 md:grid-cols-2">
+        {items.map((testimonial: Testimonial) => (
+          <li class="py-5 md:py-10 border-b border-accent/40">
+            <TestimonialQuote {...testimonial} layout={layout} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
   {
     ctaHref && (
       <div class="flex justify-center mt-10">
@@ -90,3 +147,8 @@ const formatBirthType = (value?: string) =>
     )
   }
 </section>
+
+<script>
+  import "../scripts/snap-slider";
+  import "../scripts/read-more";
+</script>
