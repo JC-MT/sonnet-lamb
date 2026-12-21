@@ -6,3 +6,8 @@ node_modules
 
 # Environment
 .env
+
+# Cloudflare
+.cloudflare/
+.wrangler/
+.dev.vars*
