@@ -9,7 +9,7 @@
   >
     sayhello@sonnetlamb.com
   </a>
-  <form class="grid w-full gap-2">
+  <form class="relative grid w-full gap-2">
     <div class="flex flex-col md:flex-row w-full gap-2">
       <input
         class="w-full md:w-1/2 text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-bg border border-b-fg border-transparent hover:border-fg not-placeholder-shown:border-fg"
@@ -38,6 +38,12 @@
       placeholder="Type your message here..."
       data-email="message"
       required></textarea>
+    <!-- Honeypot: hidden from people, bots fill it in -->
+    <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+      <label for="contact_website">Website</label>
+      <input id="contact_website" type="text" data-email="website" tabindex="-1" autocomplete="off" />
+    </div>
+    <div data-turnstile class="min-h-[65px]"></div>
     <button
       class="data-[loading='true']:pointer-events-none w-full text-xl p-2 mt-2 font-light uppercase text-white bg-fg h-12 transition-opacity duration-300 opacity-100 hover:opacity-80 cursor-pointer"
       type="submit"
@@ -48,95 +54,13 @@
   </form>
 </contact-form>
 <script>
-  const {
-    PUBLIC_EMAIL_JS_SERVICE_ID,
-    PUBLIC_EMAIL_JS_TEMPLATE_ID,
-    PUBLIC_EMAIL_JS_PUBLIC_KEY,
-  } = import.meta.env;
-  import emailjs from "@emailjs/browser";
-  emailjs.init({ publicKey: PUBLIC_EMAIL_JS_PUBLIC_KEY });
+  import { ContactFormBase } from "../scripts/contact-form";
 
-  class ContactForm extends HTMLElement {
-    submitButton: HTMLButtonElement | null;
-    form: HTMLFormElement | null;
-    #serviceId: string;
-    #templateId: string;
-
-    constructor() {
-      super();
-      this.submitButton = null;
-      this.form = null;
-      this.#serviceId = PUBLIC_EMAIL_JS_SERVICE_ID || "";
-      this.#templateId = PUBLIC_EMAIL_JS_TEMPLATE_ID || "";
-    }
-
-    connectedCallback() {
-      this.submitButton = this.querySelector("button[type='submit']");
-      this.form = this.querySelector("form");
-
-      if (this.form) {
-        this.form.addEventListener("submit", this.sendEmail);
-      }
-    }
-
-    updateButtonState(state: boolean) {
-      if (this.submitButton) {
-        this.submitButton?.setAttribute("data-loading", `${state}`);
-        this.submitButton.textContent = state ? "Sending..." : "Submit";
-      }
-    }
-
-    sendEmail = async (e: SubmitEvent) => {
-      e.preventDefault();
-      if (!this.form) return;
-
-      const user = this.form.querySelector(
-        '[data-email="name"]',
-      ) as HTMLInputElement;
-      const email = this.form.querySelector(
-        '[data-email="email"]',
-      ) as HTMLInputElement;
-      const subject = this.form.querySelector(
-        '[data-email="subject"]',
-      ) as HTMLInputElement;
-      const message = this.form.querySelector(
-        '[data-email="message"]',
-      ) as HTMLTextAreaElement;
-
-      if (user && email && subject && message) {
-        this.updateButtonState(true);
-
-        const templateParams = {
-          user_name: user?.value,
-          user_email: email?.value,
-          message: `Subject: ${subject?.value} - Message: ${message?.value}`,
-          reply_to: email?.value,
-        };
-
-        try {
-          const result = await emailjs.send(
-            this.#serviceId,
-            this.#templateId,
-            templateParams,
-          );
-          console.log("EmailJS success", result.status, result.text);
-          alert("Message successfully sent!");
-          this.form.reset();
-        } catch (error) {
-          console.error("EmailJS error", error);
-          alert("Failed to send message. Try again later.");
-        } finally {
-          this.updateButtonState(false);
-        }
-      }
-    };
-
-    disconnectedCallback() {
-      if (this.form) {
-        this.form.removeEventListener("submit", this.sendEmail);
-      }
-    }
+  class ContactForm extends ContactFormBase {
+    protected kind = "contact" as const;
   }
 
-  customElements.define("contact-form", ContactForm);
+  if (!customElements.get("contact-form")) {
+    customElements.define("contact-form", ContactForm);
+  }
 </script>
