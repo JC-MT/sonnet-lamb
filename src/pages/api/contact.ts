@@ -50,7 +50,11 @@ async function verifyTurnstile(token: string, ip: string | null): Promise<boolea
       method: "POST",
       body,
     });
-    const data = (await res.json()) as { success?: boolean };
+    const data = (await res.json()) as { success?: boolean; "error-codes"?: string[]; hostname?: string };
+    if (data.success !== true) {
+      // e.g. invalid-input-response (bad token), missing/invalid-input-secret (config problem)
+      console.warn("Turnstile rejected:", data["error-codes"], "hostname:", data.hostname);
+    }
     return data.success === true;
   } catch (err) {
     console.error("Turnstile verification request failed:", err);
