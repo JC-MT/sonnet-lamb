@@ -1,5 +1,5 @@
-<contact-form class="mx-auto grid gap-3 place-items-center">
-  <form class="w-full grid gap-2 md:gap-4">
+<doula-form class="mx-auto grid gap-3 place-items-center">
+  <form class="relative w-full grid gap-2 md:gap-4">
     <div class="grid gap-1">
       <p>Name</p>
       <div class="grid grid-cols-2 gap-2 md:gap-4 w-full">
@@ -100,6 +100,12 @@
         id="message"
         required></textarea>
     </div>
+    <!-- Honeypot: hidden from people, bots fill it in -->
+    <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+      <label for="doula_website">Website</label>
+      <input id="doula_website" type="text" data-email="website" tabindex="-1" autocomplete="off" />
+    </div>
+    <div data-turnstile></div>
     <button
       class="data-[loading='true']:pointer-events-none text-xl py-2 px-5 mt-2 hover:text-white hover:bg-accent border border-accent h-12 transition-colors duration-300 w-full md:w-fit cursor-pointer rounded-full"
       type="submit"
@@ -108,116 +114,29 @@
       Send Inquiry Form
     </button>
   </form>
-</contact-form>
+</doula-form>
 <script>
-  const {
-    PUBLIC_EMAIL_JS_SERVICE_ID,
-    PUBLIC_EMAIL_JS_TEMPLATE_ID,
-    PUBLIC_EMAIL_JS_PUBLIC_KEY,
-  } = import.meta.env;
-  import emailjs from "@emailjs/browser";
-  emailjs.init({ publicKey: PUBLIC_EMAIL_JS_PUBLIC_KEY });
+  import { ContactFormBase } from "../scripts/contact-form";
 
-  class ContactForm extends HTMLElement {
-    submitButton: HTMLButtonElement | null;
-    form: HTMLFormElement | null;
-    #serviceId: string;
-    #templateId: string;
-
-    constructor() {
-      super();
-      this.submitButton = null;
-      this.form = null;
-      this.#serviceId = PUBLIC_EMAIL_JS_SERVICE_ID || "";
-      this.#templateId = PUBLIC_EMAIL_JS_TEMPLATE_ID || "";
-    }
-
-    connectedCallback() {
-      this.submitButton = this.querySelector("button[type='submit']");
-      this.form = this.querySelector("form");
-
-      if (this.form) {
-        this.form.addEventListener("submit", this.sendEmail);
-      }
-    }
-
-    updateButtonState(state: boolean) {
-      if (this.submitButton) {
-        this.submitButton?.setAttribute("data-loading", `${state}`);
-        this.submitButton.textContent = state ? "Sending..." : "Submit";
-      }
-    }
-
-    sendEmail = async (e: SubmitEvent) => {
-      e.preventDefault();
-      if (!this.form) return;
-
-      const getValue = (key: string) =>
-        (
-          this.form!.querySelector(`[data-email="${key}"]`) as
-            | HTMLInputElement
-            | HTMLTextAreaElement
-            | null
-        )?.value.trim() ?? "";
-
-      const firstName = getValue("first_name");
-      const lastName = getValue("last_name");
-      const email = getValue("email");
-      const phone = getValue("phone");
-      const partnerFirstName = getValue("partner_first_name");
-      const partnerLastName = getValue("partner_last_name");
-      const partnerEmail = getValue("partner_email");
-      const dueDate = getValue("due_date");
-      const message = getValue("message");
-
-      if (firstName && lastName && email && phone && message) {
-        this.updateButtonState(true);
-
-        const parts = [
-          `First Name: ${firstName}`,
-          `Last Name: ${lastName}`,
-          `Email: ${email}`,
-          `Phone: ${phone}`,
-        ];
-        if (partnerFirstName)
-          parts.push(`Partner First Name: ${partnerFirstName}`);
-        if (partnerLastName)
-          parts.push(`Partner Last Name: ${partnerLastName}`);
-        if (partnerEmail) parts.push(`Partner Email: ${partnerEmail}`);
-        if (dueDate) parts.push(`Due Date: ${dueDate}`);
-        parts.push(`Message: ${message}`);
-
-        const templateParams = {
-          user_name: `${firstName} ${lastName}`,
-          user_email: email,
-          message: `New Doula Inquiry - ${parts.join(" | ")}`,
-          reply_to: email,
-        };
-
-        try {
-          const result = await emailjs.send(
-            this.#serviceId,
-            this.#templateId,
-            templateParams,
-          );
-          console.log("EmailJS success", result.status, result.text);
-          alert("Inquiry was successfully sent! We'll be in touch soon.");
-          this.form.reset();
-        } catch (error) {
-          console.error("EmailJS error", error);
-          alert("Failed to send inquiry. Try again later.");
-        } finally {
-          this.updateButtonState(false);
-        }
-      }
+  class DoulaForm extends ContactFormBase {
+    protected kind = "doula" as const;
+    protected idleLabel = "Send Inquiry Form";
+    protected successMessage = "Inquiry was successfully sent! We'll be in touch soon.";
+    protected failureMessage = "Failed to send inquiry. Try again later.";
+    protected testData = {
+      first_name: "[TEST]",
+      last_name: "Website check",
+      email: "test@example.com",
+      phone: "555-0100",
+      partner_first_name: "Test",
+      partner_last_name: "Partner",
+      partner_email: "partner@example.com",
+      due_date: "2027-06-01",
+      message: "Test inquiry from the doula form, sent {time}. Safe to delete.",
     };
-
-    disconnectedCallback() {
-      if (this.form) {
-        this.form.removeEventListener("submit", this.sendEmail);
-      }
-    }
   }
 
-  customElements.define("contact-form", ContactForm);
+  if (!customElements.get("doula-form")) {
+    customElements.define("doula-form", DoulaForm);
+  }
 </script>

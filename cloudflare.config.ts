@@ -1,4 +1,7 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
+
+const CONTACT_TO = "sayhello@sonnetlamb.com";
+const CONTACT_FROM = "website@sonnetlamb.com";
 
 // Entrypoint and the ASSETS binding are filled in by @astrojs/cloudflare.
 export default defineConfig(() => ({
@@ -10,5 +13,22 @@ export default defineConfig(() => ({
       notFoundHandling: "single-page-application",
     },
     observability: { enabled: true },
+    env: {
+      // Contact form (src/pages/api/contact.ts).
+      // Pinned: this binding can only ever deliver to CONTACT_TO, from CONTACT_FROM.
+      EMAIL: bindings.sendEmail({
+        destinationAddress: CONTACT_TO,
+        allowedSenderAddresses: [CONTACT_FROM],
+      }),
+      // 5 submissions per IP per minute.
+      CONTACT_LIMITER: bindings.rateLimit({
+        namespace: "1001",
+        simple: { limit: 5, period: 60 },
+      }),
+      // Set with: npx cf workers secrets update (or the dashboard). Locally: .dev.vars
+      TURNSTILE_SECRET: bindings.secret(),
+      CONTACT_TO: bindings.text(CONTACT_TO),
+      CONTACT_FROM: bindings.text(CONTACT_FROM),
+    },
   },
 }));
