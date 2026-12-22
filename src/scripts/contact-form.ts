@@ -60,7 +60,12 @@ export class ContactFormBase extends HTMLElement {
       loadTurnstile()
         .then((turnstile) => {
           if (!this.isConnected) return;
-          this.#widgetId = turnstile.render(container, { sitekey: SITE_KEY, theme: "light" });
+          this.#widgetId = turnstile.render(container, {
+            sitekey: SITE_KEY,
+            theme: "light",
+            // Stay hidden unless Cloudflare needs the visitor to interact.
+            appearance: "interaction-only",
+          });
         })
         .catch((err) => console.error(err));
     }
