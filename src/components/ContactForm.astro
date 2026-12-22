@@ -58,6 +58,12 @@
 
   class ContactForm extends ContactFormBase {
     protected kind = "contact" as const;
+    protected testData = {
+      name: "[TEST] Website check",
+      email: "test@example.com",
+      subject: "[TEST] Contact form check",
+      message: "Test message from the acting contact form, sent {time}. Safe to delete.",
+    };
   }
 
   if (!customElements.get("contact-form")) {

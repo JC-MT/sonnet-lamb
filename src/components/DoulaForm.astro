@@ -123,6 +123,17 @@
     protected idleLabel = "Send Inquiry Form";
     protected successMessage = "Inquiry was successfully sent! We'll be in touch soon.";
     protected failureMessage = "Failed to send inquiry. Try again later.";
+    protected testData = {
+      first_name: "[TEST]",
+      last_name: "Website check",
+      email: "test@example.com",
+      phone: "555-0100",
+      partner_first_name: "Test",
+      partner_last_name: "Partner",
+      partner_email: "partner@example.com",
+      due_date: "2027-06-01",
+      message: "Test inquiry from the doula form, sent {time}. Safe to delete.",
+    };
   }
 
   if (!customElements.get("doula-form")) {

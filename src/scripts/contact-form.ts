@@ -41,6 +41,8 @@ export class ContactFormBase extends HTMLElement {
   protected idleLabel = "Submit";
   protected successMessage = "Message successfully sent!";
   protected failureMessage = "Failed to send message. Try again later.";
+  /** Sample values for a manual test: open the page with `?test` to fill them in. */
+  protected testData: Record<string, string> = {};
 
   #form: HTMLFormElement | null = null;
   #button: HTMLButtonElement | null = null;
@@ -50,6 +52,8 @@ export class ContactFormBase extends HTMLElement {
     this.#form = this.querySelector("form");
     this.#button = this.querySelector("button[type='submit']");
     this.#form?.addEventListener("submit", this.#onSubmit);
+
+    if (new URLSearchParams(location.search).has("test")) this.#fillTestData();
 
     const container = this.querySelector<HTMLElement>("[data-turnstile]");
     if (container && SITE_KEY) {
@@ -66,6 +70,14 @@ export class ContactFormBase extends HTMLElement {
     this.#form?.removeEventListener("submit", this.#onSubmit);
     if (this.#widgetId) window.turnstile?.remove(this.#widgetId);
     this.#widgetId = undefined;
+  }
+
+  #fillTestData() {
+    const sentAt = new Date().toLocaleString();
+    for (const [key, value] of Object.entries(this.testData)) {
+      const field = this.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-email="${key}"]`);
+      if (field) field.value = value.replace("{time}", sentAt);
+    }
   }
 
   #setLoading(loading: boolean) {

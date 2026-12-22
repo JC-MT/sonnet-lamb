@@ -106,6 +106,23 @@ test.describe("forms in the browser", () => {
     expect(email).not.toContain("Partner email:"); // optional fields left blank are omitted
   });
 
+  test("?test fills in the form for a manual check", async ({ page }) => {
+    await page.goto("/contact?test");
+    await expect(page.locator("#first_name")).toHaveValue("[TEST]");
+    await expect(page.locator("#due_date")).toHaveValue("2027-06-01");
+    await expect(page.locator("#message")).toHaveValue(/^Test inquiry from the doula form, sent .+\. Safe to delete\.$/);
+    await expect(page.locator("#doula_website")).toHaveValue(""); // never the honeypot
+
+    await page.goto("/acting/contact?test");
+    await expect(page.getByPlaceholder("Subject")).toHaveValue("[TEST] Contact form check");
+    await waitForTurnstile(page);
+    const alert = nextAlert(page);
+    await page.getByRole("button", { name: "Submit" }).click();
+    expect(await alert).toBe("Message successfully sent!");
+    const [email] = await waitForEmails(1);
+    expect(email).toContain("[TEST] Website check");
+  });
+
   test("honeypot field is hidden from people", async ({ page }) => {
     await page.goto("/contact");
     await expect(page.locator("#doula_website")).not.toBeInViewport();
