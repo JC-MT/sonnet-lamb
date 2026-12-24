@@ -5,6 +5,10 @@ export const prerender = false;
 
 const MAX_FIELD = 200;
 const MAX_MESSAGE = 5000;
+// Low bars that a real inquiry clears but one-character junk doesn't.
+// Keep in sync with `minlength` and `pattern` in the form components.
+const MIN_MESSAGE = 20;
+const MIN_PHONE_DIGITS = 10;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type FormKind = "contact" | "doula";
@@ -15,7 +19,13 @@ const FIELDS: Record<FormKind, { required: string[]; optional: string[] }> = {
   contact: { required: ["name", "email", "subject", "message"], optional: [] },
   doula: {
     required: ["first_name", "last_name", "email", "phone", "message"],
-    optional: ["partner_first_name", "partner_last_name", "partner_email", "due_date"],
+    optional: [
+      "partner_first_name",
+      "partner_last_name",
+      "partner_email",
+      "due_date",
+      "heard_from",
+    ],
   },
 };
 
@@ -30,30 +40,49 @@ const LABELS: Record<string, string> = {
   partner_last_name: "Partner last name",
   partner_email: "Partner email",
   due_date: "Due date",
+  heard_from: "How they heard about you",
 };
 
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    },
   });
 }
 
-async function verifyTurnstile(token: string, ip: string | null): Promise<boolean> {
+async function verifyTurnstile(
+  token: string,
+  ip: string | null,
+): Promise<boolean> {
   const body = new FormData();
   body.append("secret", env.TURNSTILE_SECRET);
   body.append("response", token);
   if (ip) body.append("remoteip", ip);
 
   try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body,
-    });
-    const data = (await res.json()) as { success?: boolean; "error-codes"?: string[]; hostname?: string };
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        body,
+      },
+    );
+    const data = (await res.json()) as {
+      success?: boolean;
+      "error-codes"?: string[];
+      hostname?: string;
+    };
     if (data.success !== true) {
       // e.g. invalid-input-response (bad token), missing/invalid-input-secret (config problem)
-      console.warn("Turnstile rejected:", data["error-codes"], "hostname:", data.hostname);
+      console.warn(
+        "Turnstile rejected:",
+        data["error-codes"],
+        "hostname:",
+        data.hostname,
+      );
     }
     return data.success === true;
   } catch (err) {
@@ -88,6 +117,7 @@ function buildEmail(kind: FormKind, v: Record<string, string>) {
         "partner_last_name",
         "partner_email",
         "due_date",
+        "heard_from",
       ]),
       "",
       "Beliefs, needs, and how they'd like to be supported:",
@@ -106,9 +136,14 @@ export const POST: APIRoute = async ({ request }) => {
   const ip = request.headers.get("CF-Connecting-IP");
 
   // 1. Rate limit per IP (cheap, so first).
-  const { success: allowed } = await env.CONTACT_LIMITER.limit({ key: ip ?? "unknown" });
+  const { success: allowed } = await env.CONTACT_LIMITER.limit({
+    key: ip ?? "unknown",
+  });
   if (!allowed) {
-    return json({ error: "Too many messages. Please try again in a minute." }, 429);
+    return json(
+      { error: "Too many messages. Please try again in a minute." },
+      429,
+    );
   }
 
   // 2. Parse.
@@ -121,6 +156,8 @@ export const POST: APIRoute = async ({ request }) => {
 
   // 3. Honeypot: humans never fill the hidden `website` field. Pretend success so bots move on.
   if (String(body.website ?? "")) {
+    // Logged without the submitted values, to show how much spam this catches.
+    console.warn("Contact form spam blocked: honeypot");
     return json({ ok: true }, 200);
   }
 
@@ -146,8 +183,32 @@ export const POST: APIRoute = async ({ request }) => {
     }
     values[key] = value;
   }
-  if (!EMAIL_RE.test(values.email) || (values.partner_email && !EMAIL_RE.test(values.partner_email))) {
+  if (
+    !EMAIL_RE.test(values.email) ||
+    (values.partner_email && !EMAIL_RE.test(values.partner_email))
+  ) {
     return json({ error: "Please enter a valid email address." }, 400);
+  }
+
+  if (
+    kind === "doula" &&
+    values.phone.replace(/\D/g, "").length < MIN_PHONE_DIGITS
+  ) {
+    console.warn("Contact form rejected: short phone number");
+    return json(
+      { error: "Please enter a phone number with at least 10 digits." },
+      400,
+    );
+  }
+  if (values.message.length < MIN_MESSAGE) {
+    console.warn("Contact form rejected: short message");
+    return json(
+      {
+        error:
+          "Please write a little more in your message (at least 20 characters).",
+      },
+      400,
+    );
   }
 
   // 5. Turnstile.
@@ -168,8 +229,18 @@ export const POST: APIRoute = async ({ request }) => {
     });
     return json({ ok: true }, 200);
   } catch (err) {
-    const code = err instanceof Error && "code" in err ? (err as { code?: string }).code : undefined;
-    console.error("Contact form send failed:", code, err instanceof Error ? err.message : err);
-    return json({ error: "Could not send your message. Please try again later." }, 500);
+    const code =
+      err instanceof Error && "code" in err
+        ? (err as { code?: string }).code
+        : undefined;
+    console.error(
+      "Contact form send failed:",
+      code,
+      err instanceof Error ? err.message : err,
+    );
+    return json(
+      { error: "Could not send your message. Please try again later." },
+      500,
+    );
   }
 };

@@ -1,3 +1,14 @@
+---
+// One look for every field. `appearance-none` and `min-w-0` stop iOS Safari from
+// sizing the date input and select its own way.
+const field =
+  "w-full min-w-0 appearance-none text-base text-fg text-left px-3 bg-surface border border-accent rounded-md outline-hidden transition-shadow duration-200 focus-visible:ring-1 focus-visible:ring-accent";
+const input = `${field} h-11`;
+// Browsers inset the date text inside the input; line it up with the other fields.
+const dateText =
+  "items-center [&::-webkit-date-and-time-value]:m-0 [&::-webkit-date-and-time-value]:text-left [&::-webkit-datetime-edit]:p-0 [&::-webkit-datetime-edit-fields-wrapper]:p-0 [&::-webkit-datetime-edit-month-field]:px-0 [&::-webkit-datetime-edit-day-field]:px-0 [&::-webkit-datetime-edit-year-field]:px-0";
+---
+
 <doula-form class="mx-auto grid gap-3 place-items-center">
   <form class="relative w-full grid gap-2 md:gap-4">
     <div class="grid gap-1">
@@ -7,7 +18,7 @@
           <label class="text-xs" for="first_name">First Name (required)</label>
           <input
             id="first_name"
-            class="w-full text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
+            class={input}
             type="text"
             data-email="first_name"
             required
@@ -17,7 +28,7 @@
           <label class="text-xs" for="last_name">Last Name (required)</label>
           <input
             id="last_name"
-            class="w-full text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
+            class={input}
             type="text"
             data-email="last_name"
             required
@@ -29,7 +40,7 @@
       <label class="text-xs" for="email">Email (required)</label>
       <input
         id="email"
-        class="w-full text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
+        class={input}
         type="email"
         data-email="email"
         required
@@ -39,9 +50,11 @@
       <label class="text-xs" for="phone">Phone (required)</label>
       <input
         id="phone"
-        class="w-full text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
-        type="text"
+        class={input}
+        type="tel"
         data-email="phone"
+        pattern="(\D*\d){10,}\D*"
+        title="Phone number with at least 10 digits"
         required
       />
     </div>
@@ -52,7 +65,7 @@
           <label class="text-xs" for="partner_first_name">First Name</label>
           <input
             id="partner_first_name"
-            class="w-full text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
+            class={input}
             type="text"
             data-email="partner_first_name"
           />
@@ -61,7 +74,7 @@
           <label class="text-xs" for="partner_last_name">Last Name</label>
           <input
             id="partner_last_name"
-            class="w-full text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
+            class={input}
             type="text"
             data-email="partner_last_name"
           />
@@ -72,7 +85,7 @@
       <label class="text-xs" for="partner_email">Partner's Email</label>
       <input
         id="partner_email"
-        class="w-full text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
+        class={input}
         type="email"
         data-email="partner_email"
       />
@@ -80,12 +93,39 @@
     <div class="grid gap-1">
       <label class="text-xs" for="due_date">Due Date (if applicable)</label>
       <input
-        autocomplete="false"
+        autocomplete="off"
         id="due_date"
         type="date"
         data-email="due_date"
-        class="md:w-[calc(50%-0.5rem)] text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
+        class:list={[input, dateText]}
       />
+    </div>
+    <div class="grid gap-1">
+      <label class="text-xs" for="heard_from">How did you hear about me?</label>
+      <div class="relative w-full">
+        <select
+          id="heard_from"
+          data-email="heard_from"
+          class:list={[input, "block pr-9"]}
+        >
+          <option value="">Select one</option>
+          <option>Google search</option>
+          <option>Referral</option>
+          <option>Instagram</option>
+          <option>Facebook</option>
+          <option>Other</option>
+        </select>
+        <svg
+          class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="m4 6 4 4 4-4"></path>
+        </svg>
+      </div>
     </div>
 
     <div class="grid gap-2">
@@ -95,15 +135,25 @@
         (required)</label
       >
       <textarea
-        class="w-full text-base placeholder:text-fg outline-hidden resize-none h-32 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
+        class:list={[field, "h-32 resize-none py-2"]}
         data-email="message"
+        minlength="20"
         id="message"
         required></textarea>
     </div>
     <!-- Honeypot: hidden from people, bots fill it in -->
-    <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+    <div
+      class="absolute -left-[9999px] w-px h-px overflow-hidden"
+      aria-hidden="true"
+    >
       <label for="doula_website">Website</label>
-      <input id="doula_website" type="text" data-email="website" tabindex="-1" autocomplete="off" />
+      <input
+        id="doula_website"
+        type="text"
+        data-email="website"
+        tabindex="-1"
+        autocomplete="off"
+      />
     </div>
     <div data-turnstile></div>
     <button
@@ -121,17 +171,19 @@
   class DoulaForm extends ContactFormBase {
     protected kind = "doula" as const;
     protected idleLabel = "Send Inquiry Form";
-    protected successMessage = "Inquiry was successfully sent! We'll be in touch soon.";
+    protected successMessage =
+      "Inquiry was successfully sent! We'll be in touch soon.";
     protected failureMessage = "Failed to send inquiry. Try again later.";
     protected testData = {
       first_name: "[TEST]",
       last_name: "Website check",
       email: "test@example.com",
-      phone: "555-0100",
+      phone: "212-555-0100",
       partner_first_name: "Test",
       partner_last_name: "Partner",
       partner_email: "partner@example.com",
       due_date: "2027-06-01",
+      heard_from: "Google search",
       message: "Test inquiry from the doula form, sent {time}. Safe to delete.",
     };
   }
