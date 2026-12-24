@@ -1,4 +1,8 @@
 ---
+import { isActingPath, pagePath } from "../sites";
+const otherSite = isActingPath(pagePath(Astro.url))
+  ? { href: "/", label: "Sonnet’s work as a birth doula" }
+  : { href: "/acting", label: "Sonnet’s acting work" };
 const { IMAGE_CDN_URL } = import.meta.env;
 ---
 
@@ -36,6 +40,15 @@ const { IMAGE_CDN_URL } = import.meta.env;
       />
     </a>
   </div>
+  {/* On its own domain, so load it as a full page. */}
+  <p class="text-base text-fg">
+    Also: <a
+      class="underline decoration-1 underline-offset-4"
+      href={otherSite.href}
+      data-astro-prefetch="false"
+      data-astro-reload>{otherSite.label}</a
+    >
+  </p>
   <p class="text-base text-fg">
     ©2026 by Sonnet Lamb.<br />Proudly built by her husband
   </p>

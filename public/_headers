@@ -1,2 +1,5 @@
-/*
-  Cache-Control: public, max-age=86400, must-revalidate
+# Pages use Cloudflare's default: rechecked on every visit, so updates show right away.
+# Built files have a content hash in their name, so they can be kept. Only for a day,
+# because a missing file serves the homepage (see notFoundHandling) and that gets cached too.
+/_astro/*
+  Cache-Control: public, max-age=86400

@@ -1,6 +1,7 @@
 ---
-const { pathname } = Astro.url;
-const isActingSite = pathname.startsWith("/acting");
+import { ACTING_LINKS, isActingPath, pagePath } from "../sites";
+const pathname = pagePath(Astro.url);
+const isActingSite = isActingPath(pathname);
 
 type Link = {
   href: string;
@@ -10,34 +11,18 @@ type Link = {
 let links: Link[] = [];
 
 if (isActingSite) {
-  links = [
-    { href: `/acting/reels`, label: "Reels" },
-    { href: `/acting/gallery`, label: "Gallery" },
-    { href: `/acting/about`, label: "About" },
-    { href: `/acting/news`, label: "News" },
-    { href: `/acting/contact`, label: "Contact" },
-    { href: `/`, label: `Doula` },
-  ];
+  links = ACTING_LINKS;
 } else {
   links = [
     { href: "/aboutme", label: "About Me" },
     { href: "/services", label: "Services" },
     { href: "/testimonials", label: "Testimonials" },
     { href: "/contact", label: "Contact" },
-    { href: `/acting`, label: `Acting` },
   ];
 }
 const hamburgerSharedClasses =
   "group-[[data-active='true']]:translate-y-0 group-[[data-active='true']]:translate-x-[3.5px] group-[[data-active='true']]:w-7 bg-fg w-full transition-all duration-250 absolute h-[1px] top-0 left-0 bottom-0 block m-auto ease-hamburger";
 ---
-
-<style>
-  [href="/"]:after,
-  [href="/acting"]:after {
-    font-size: 8px;
-    content: "↗";
-  }
-</style>
 
 <site-links>
   <ul
@@ -146,14 +131,6 @@ const hamburgerSharedClasses =
     handleViewTransition = () => {
       if (this.activeMenu) this.toggleMenu();
       this.updateLinkStates();
-      this.updateTheme();
-    };
-
-    updateTheme = () => {
-      const { pathname } = window.location;
-      const isActing =
-        pathname === "/acting" || pathname.startsWith("/acting/");
-      document.documentElement.dataset.theme = isActing ? "acting" : "earthy";
     };
 
     disconnectedCallback() {
