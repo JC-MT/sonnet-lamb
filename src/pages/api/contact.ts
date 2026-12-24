@@ -10,16 +10,6 @@ const MAX_MESSAGE = 5000;
 const MIN_MESSAGE = 20;
 const MIN_PHONE_DIGITS = 10;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const LINK_RE = /https?:\/\/|www\./i;
-// Links are fine in a message, but never belong in these.
-const NO_LINK_FIELDS = [
-  "name",
-  "subject",
-  "first_name",
-  "last_name",
-  "partner_first_name",
-  "partner_last_name",
-];
 
 type FormKind = "contact" | "doula";
 
@@ -187,13 +177,6 @@ export const POST: APIRoute = async ({ request }) => {
     }
     if (!isMessage && /[\r\n]/.test(value)) {
       return json({ error: "Invalid input." }, 400);
-    }
-    if (NO_LINK_FIELDS.includes(key) && LINK_RE.test(value)) {
-      console.warn("Contact form rejected: link in", key);
-      return json(
-        { error: "Please remove links from the name and subject fields." },
-        400,
-      );
     }
     values[key] = value;
   }

@@ -273,9 +273,7 @@ test.describe("/api/contact", () => {
     await waitForEmails(1);
   });
 
-  test("accepts a valid doula inquiry, with links allowed in the message", async ({
-    request,
-  }) => {
+  test("accepts a valid doula inquiry", async ({ request }) => {
     const res = await post(request, {
       ...validDoula,
       message: "Our birth plan is at https://example.com/plan",
@@ -289,21 +287,6 @@ test.describe("/api/contact", () => {
     [
       "message padded with spaces",
       { ...validContact, message: `x${" ".repeat(30)}` },
-      400,
-    ],
-    [
-      "link in name",
-      { ...validContact, name: "Win big https://spam.example" },
-      400,
-    ],
-    [
-      "link in subject",
-      { ...validContact, subject: "Visit WWW.spam.example" },
-      400,
-    ],
-    [
-      "link in partner name",
-      { ...validDoula, partner_first_name: "http://spam.example" },
       400,
     ],
     ["short phone number", { ...validDoula, phone: "555-0100" }, 400],
