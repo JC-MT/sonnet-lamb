@@ -14,6 +14,8 @@ concurrency:
 
 jobs:
   test:
+    # Required by the branch rule on main, so update that too if this changes.
+    name: Playwright tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
