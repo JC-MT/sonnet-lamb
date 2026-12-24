@@ -40,8 +40,10 @@
       <input
         id="phone"
         class="w-full text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
-        type="text"
+        type="tel"
         data-email="phone"
+        pattern="(\D*\d){10,}\D*"
+        title="Phone number with at least 10 digits"
         required
       />
     </div>
@@ -97,13 +99,23 @@
       <textarea
         class="w-full text-base placeholder:text-fg outline-hidden resize-none h-32 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
         data-email="message"
+        minlength="20"
         id="message"
         required></textarea>
     </div>
     <!-- Honeypot: hidden from people, bots fill it in -->
-    <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+    <div
+      class="absolute -left-[9999px] w-px h-px overflow-hidden"
+      aria-hidden="true"
+    >
       <label for="doula_website">Website</label>
-      <input id="doula_website" type="text" data-email="website" tabindex="-1" autocomplete="off" />
+      <input
+        id="doula_website"
+        type="text"
+        data-email="website"
+        tabindex="-1"
+        autocomplete="off"
+      />
     </div>
     <div data-turnstile></div>
     <button
@@ -121,13 +133,14 @@
   class DoulaForm extends ContactFormBase {
     protected kind = "doula" as const;
     protected idleLabel = "Send Inquiry Form";
-    protected successMessage = "Inquiry was successfully sent! We'll be in touch soon.";
+    protected successMessage =
+      "Inquiry was successfully sent! We'll be in touch soon.";
     protected failureMessage = "Failed to send inquiry. Try again later.";
     protected testData = {
       first_name: "[TEST]",
       last_name: "Website check",
       email: "test@example.com",
-      phone: "555-0100",
+      phone: "212-555-0100",
       partner_first_name: "Test",
       partner_last_name: "Partner",
       partner_email: "partner@example.com",

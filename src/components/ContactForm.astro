@@ -1,7 +1,9 @@
 <contact-form
   class="w-full max-w-lg mx-auto grid place-items-center md:place-content-center gap-3 p-5"
 >
-  <h2 class="text-fg tracking-wider text-3xl md:text-4xl font-extralight">CONTACT ME</h2>
+  <h2 class="text-fg tracking-wider text-3xl md:text-4xl font-extralight">
+    CONTACT ME
+  </h2>
   <a
     class="font-extralight tracking-wide"
     href="mailto:sayhello@sonnetlamb.com"
@@ -37,11 +39,21 @@
       class="w-full text-base placeholder:text-fg outline-hidden resize-none h-32 pl-3 pr-1 py-1 bg-bg border border-b-fg border-transparent hover:border-fg not-placeholder-shown:border-fg"
       placeholder="Type your message here..."
       data-email="message"
+      minlength="20"
       required></textarea>
     <!-- Honeypot: hidden from people, bots fill it in -->
-    <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+    <div
+      class="absolute -left-[9999px] w-px h-px overflow-hidden"
+      aria-hidden="true"
+    >
       <label for="contact_website">Website</label>
-      <input id="contact_website" type="text" data-email="website" tabindex="-1" autocomplete="off" />
+      <input
+        id="contact_website"
+        type="text"
+        data-email="website"
+        tabindex="-1"
+        autocomplete="off"
+      />
     </div>
     <div data-turnstile></div>
     <button
@@ -62,7 +74,8 @@
       name: "[TEST] Website check",
       email: "test@example.com",
       subject: "[TEST] Contact form check",
-      message: "Test message from the acting contact form, sent {time}. Safe to delete.",
+      message:
+        "Test message from the acting contact form, sent {time}. Safe to delete.",
     };
   }
 
