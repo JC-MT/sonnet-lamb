@@ -4,7 +4,6 @@
 const field =
   "w-full min-w-0 appearance-none text-base text-fg text-left px-3 bg-surface border border-accent rounded-md outline-hidden transition-shadow duration-200 focus-visible:ring-1 focus-visible:ring-accent";
 const input = `${field} h-11`;
-const halfWidth = "md:w-[calc(50%-0.5rem)]";
 // Browsers inset the date text inside the input; line it up with the other fields.
 const dateText =
   "items-center [&::-webkit-date-and-time-value]:m-0 [&::-webkit-date-and-time-value]:text-left [&::-webkit-datetime-edit]:p-0 [&::-webkit-datetime-edit-fields-wrapper]:p-0 [&::-webkit-datetime-edit-month-field]:px-0 [&::-webkit-datetime-edit-day-field]:px-0 [&::-webkit-datetime-edit-year-field]:px-0";
@@ -98,12 +97,12 @@ const dateText =
         id="due_date"
         type="date"
         data-email="due_date"
-        class:list={[input, halfWidth, dateText]}
+        class:list={[input, dateText]}
       />
     </div>
     <div class="grid gap-1">
       <label class="text-xs" for="heard_from">How did you hear about me?</label>
-      <div class:list={["relative w-full", halfWidth]}>
+      <div class="relative w-full">
         <select
           id="heard_from"
           data-email="heard_from"
