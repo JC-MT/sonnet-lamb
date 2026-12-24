@@ -28,7 +28,7 @@ test("acting subdomain serves the acting site at short URLs", async ({
 
 test("acting site links back to the doula site", async ({ page }) => {
   await page.goto(ACTING);
-  await page.getByRole("link", { name: "Doula" }).click();
+  await page.getByRole("link", { name: "birth doula" }).click();
   await expect(page).toHaveURL(`${DOULA}/`);
   await expect(page.locator(theme)).toHaveAttribute("data-theme", "earthy");
 });
@@ -37,7 +37,7 @@ test("without the subdomain, /acting still works (previews, localhost)", async (
   page,
 }) => {
   await page.goto(DOULA);
-  await page.getByRole("link", { name: "Acting" }).click();
+  await page.getByRole("link", { name: "acting work" }).click();
   await expect(page).toHaveURL(`${DOULA}/acting`);
   await expect(page.locator(theme)).toHaveAttribute("data-theme", "acting");
 });
@@ -53,6 +53,33 @@ test("acting contact form posts to its own subdomain", async ({ page }) => {
     return res.status;
   });
   expect(status).toBe(400); // reached the endpoint and passed its same-origin check
+});
+
+test("each site has its own link preview", async ({ page }) => {
+  for (const [url, name, folder] of [
+    [
+      `${ACTING}/reels`,
+      "Sonnet Lamb, Actor",
+      "acting.sonnetlamb.com/assets/acting",
+    ],
+    [
+      `${DOULA}/services`,
+      "Sonnet Lamb, Birth Doula",
+      "//sonnetlamb.com/assets/doula",
+    ],
+  ]) {
+    await page.goto(url);
+    await expect(page.locator("meta[property='og:site_name']")).toHaveAttribute(
+      "content",
+      name,
+    );
+    const image = await page
+      .locator("meta[property='og:image']")
+      .getAttribute("content");
+    expect(image).toContain(folder);
+    const res = await page.request.get(DOULA + new URL(image!).pathname);
+    expect(res.headers()["content-type"]).toBe("image/jpeg");
+  }
 });
 
 test("search engines see one address per page", async ({ page }) => {
