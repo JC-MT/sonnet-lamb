@@ -89,6 +89,21 @@
         class="md:w-[calc(50%-0.5rem)] text-base placeholder:text-fg outline-hidden h-11 pl-3 pr-1 py-1 bg-surface border border-accent rounded-md"
       />
     </div>
+    <div class="grid gap-1">
+      <label class="text-xs" for="heard_from">How did you hear about me?</label>
+      <select
+        id="heard_from"
+        data-email="heard_from"
+        class="md:w-[calc(50%-0.5rem)] text-base outline-hidden h-11 px-2 py-1 bg-surface border border-accent rounded-md"
+      >
+        <option value="">Select one</option>
+        <option>Google search</option>
+        <option>Referral</option>
+        <option>Instagram</option>
+        <option>Facebook</option>
+        <option>Other</option>
+      </select>
+    </div>
 
     <div class="grid gap-2">
       <label class="text-base" for="message"
@@ -145,6 +160,7 @@
       partner_last_name: "Partner",
       partner_email: "partner@example.com",
       due_date: "2027-06-01",
+      heard_from: "Google search",
       message: "Test inquiry from the doula form, sent {time}. Safe to delete.",
     };
   }

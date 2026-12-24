@@ -117,6 +117,7 @@ test.describe("forms in the browser", () => {
     await page.locator("#phone").fill("212-555-0100");
     await page.locator("#partner_first_name").fill("Luis");
     await page.locator("#due_date").fill("2027-05-01");
+    await page.locator("#heard_from").selectOption("Referral");
     await page
       .locator("#message")
       .fill("We'd love a calm, low-intervention birth.");
@@ -134,6 +135,8 @@ test.describe("forms in the browser", () => {
     expect(email).toContain("Phone: 212-555-0100");
     expect(email).toContain("Partner first name: Luis");
     expect(email).toContain("Due date: 2027-05-01");
+    expect(email).toContain("How they heard about you: Referral");
+    await expect(page.locator("#heard_from")).toHaveValue(""); // form was reset
     expect(email).toContain("We'd love a calm, low-intervention birth.");
     expect(email).not.toContain("Partner email:"); // optional fields left blank are omitted
   });
@@ -142,6 +145,7 @@ test.describe("forms in the browser", () => {
     await page.goto("/contact?test");
     await expect(page.locator("#first_name")).toHaveValue("[TEST]");
     await expect(page.locator("#due_date")).toHaveValue("2027-06-01");
+    await expect(page.locator("#heard_from")).toHaveValue("Google search");
     await expect(page.locator("#message")).toHaveValue(
       /^Test inquiry from the doula form, sent .+\. Safe to delete\.$/,
     );
@@ -279,7 +283,8 @@ test.describe("/api/contact", () => {
       message: "Our birth plan is at https://example.com/plan",
     });
     expect(res.status()).toBe(200);
-    await waitForEmails(1);
+    const [email] = await waitForEmails(1);
+    expect(email).not.toContain("How they heard about you:"); // optional
   });
 
   for (const [name, data, status] of [

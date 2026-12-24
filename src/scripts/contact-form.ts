@@ -118,9 +118,9 @@ export class ContactFormBase extends HTMLElement {
   #fillTestData() {
     const sentAt = new Date().toLocaleString();
     for (const [key, value] of Object.entries(this.testData)) {
-      const field = this.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-        `[data-email="${key}"]`,
-      );
+      const field = this.querySelector<
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >(`[data-email="${key}"]`);
       if (field) field.value = value.replace("{time}", sentAt);
     }
   }
@@ -155,7 +155,9 @@ export class ContactFormBase extends HTMLElement {
       "cf-turnstile-response": token,
     };
     form
-      .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-email]")
+      .querySelectorAll<
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >("[data-email]")
       .forEach((el) => {
         payload[el.dataset.email!] = el.value.trim();
       });

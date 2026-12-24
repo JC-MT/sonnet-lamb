@@ -24,6 +24,7 @@ const FIELDS: Record<FormKind, { required: string[]; optional: string[] }> = {
       "partner_last_name",
       "partner_email",
       "due_date",
+      "heard_from",
     ],
   },
 };
@@ -39,6 +40,7 @@ const LABELS: Record<string, string> = {
   partner_last_name: "Partner last name",
   partner_email: "Partner email",
   due_date: "Due date",
+  heard_from: "How they heard about you",
 };
 
 function json(body: unknown, status: number): Response {
@@ -115,6 +117,7 @@ function buildEmail(kind: FormKind, v: Record<string, string>) {
         "partner_last_name",
         "partner_email",
         "due_date",
+        "heard_from",
       ]),
       "",
       "Beliefs, needs, and how they'd like to be supported:",
