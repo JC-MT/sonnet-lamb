@@ -1,30 +1,26 @@
 ---
-const { pathname } = Astro.url;
-const isActingSite = pathname.startsWith("/acting");
+import { ACTING_LINKS, isActingPath, pagePath } from "../sites";
+const pathname = pagePath(Astro.url);
+const isActingSite = isActingPath(pathname);
 
 type Link = {
   href: string;
   label: string;
+  /** Links to the other site, on its own domain. */
+  otherSite?: boolean;
 };
 
 let links: Link[] = [];
 
 if (isActingSite) {
-  links = [
-    { href: `/acting/reels`, label: "Reels" },
-    { href: `/acting/gallery`, label: "Gallery" },
-    { href: `/acting/about`, label: "About" },
-    { href: `/acting/news`, label: "News" },
-    { href: `/acting/contact`, label: "Contact" },
-    { href: `/`, label: `Doula` },
-  ];
+  links = [...ACTING_LINKS, { href: "/", label: "Doula", otherSite: true }];
 } else {
   links = [
     { href: "/aboutme", label: "About Me" },
     { href: "/services", label: "Services" },
     { href: "/testimonials", label: "Testimonials" },
     { href: "/contact", label: "Contact" },
-    { href: `/acting`, label: `Acting` },
+    { href: "/acting", label: "Acting", otherSite: true },
   ];
 }
 const hamburgerSharedClasses =
@@ -32,8 +28,7 @@ const hamburgerSharedClasses =
 ---
 
 <style>
-  [href="/"]:after,
-  [href="/acting"]:after {
+  [data-other-site]:after {
     font-size: 8px;
     content: "↗";
   }
@@ -46,7 +41,7 @@ const hamburgerSharedClasses =
     class="group transition-all duration-300 opacity-0 bg-mobile-nav md:bg-nav data-[active=true]:opacity-100 -z-50 md:z-0 data-[active=true]:fixed data-[active=true]:z-20 text-center pt-32 md:pt-0 absolute justify-center items-center left-0 top-0 h-screen w-screen md:size-full md:opacity-100! md:relative! md:grid md:grid-flow-col"
   >
     {
-      links.map(({ href, label }, idx) => {
+      links.map(({ href, label, otherSite }, idx) => {
         return (
           <li
             style={`transition-delay: ${idx * 50}ms;`}
@@ -56,7 +51,9 @@ const hamburgerSharedClasses =
               aria-current={pathname === href ? "page" : undefined}
               class="text-xl/[50px] md:text-sm px-2.5 aria-[current='page']:underline aria-[current='page']:decoration-1 aria-[current='page']:underline-offset-[6px] aria-[current='page']:decoration-fg"
               href={href}
-              data-astro-prefetch="viewport"
+              data-astro-prefetch={otherSite ? "false" : "viewport"}
+              data-astro-reload={otherSite}
+              data-other-site={otherSite}
             >
               {label}
             </a>
@@ -146,14 +143,6 @@ const hamburgerSharedClasses =
     handleViewTransition = () => {
       if (this.activeMenu) this.toggleMenu();
       this.updateLinkStates();
-      this.updateTheme();
-    };
-
-    updateTheme = () => {
-      const { pathname } = window.location;
-      const isActing =
-        pathname === "/acting" || pathname.startsWith("/acting/");
-      document.documentElement.dataset.theme = isActing ? "acting" : "earthy";
     };
 
     disconnectedCallback() {

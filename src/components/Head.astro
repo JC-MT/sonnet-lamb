@@ -1,10 +1,11 @@
 ---
+import { ACTING_ORIGIN, isActingPath, pagePath, publicUrl } from "../sites";
 const { title, description, image, imageAlt } = Astro.props;
-const siteUrl = Astro.site!.href.replace(/\/$/, "");
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const isActing = isActingPath(pagePath(Astro.url));
+const siteUrl = isActing ? ACTING_ORIGIN : Astro.site!.href.replace(/\/$/, "");
+const canonicalUrl = publicUrl(pagePath(Astro.url));
 const ogImageUrl = new URL(image ?? "/assets/doula/og-image.jpg", Astro.site)
   .href;
-const isActing = Astro.url.pathname.startsWith("/acting");
 
 const siteTitle = !title
   ? "Sonnet Lamb"
@@ -37,7 +38,7 @@ const jsonLd = isActing
   ? {
       ...sharedSchema,
       "@type": "Person",
-      "@id": `${siteUrl}/acting#person`,
+      "@id": `${siteUrl}#person`,
       name: "Sonnet Lamb",
       jobTitle: "Singer, Actor, Dancer",
       description:

@@ -3,14 +3,19 @@ import { bindings, defineConfig } from "cf/config";
 const CONTACT_TO = "sayhello@sonnetlamb.com";
 const CONTACT_FROM = "website@sonnetlamb.com";
 
-// Entrypoint and the ASSETS binding are filled in by @astrojs/cloudflare.
+// The ASSETS binding is filled in by @astrojs/cloudflare.
 export default defineConfig(() => ({
   worker: {
     name: "sonnet-website",
     compatibilityDate: "2026-12-01",
+    // Serves the acting pages on acting.sonnetlamb.com. Both domains are set up in
+    // the Cloudflare dashboard.
+    entrypoint: "./src/worker.ts",
     assets: {
       // Matches the old Netlify `/* /index.html 200` rule: unknown URLs serve the homepage.
       notFoundHandling: "single-page-application",
+      // The Worker picks the site by hostname. Built files are the same on both.
+      runWorkerFirst: ["/*", "!/_astro/*"],
     },
     observability: { enabled: true },
     env: {
