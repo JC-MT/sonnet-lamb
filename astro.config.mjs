@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
+import { publicUrl } from "./src/sites.ts";
 
 export default defineConfig({
   site: "https://sonnetlamb.com",
@@ -17,6 +18,8 @@ export default defineConfig({
   // No sessions used; stops the adapter from provisioning a KV namespace.
   session: false,
   prefetch: true,
+  // Lets the tests ask the local server for the real hostnames.
+  server: { allowedHosts: [".sonnetlamb.com"] },
   vite: {
     plugins: [
       tailwindcss({
@@ -27,5 +30,12 @@ export default defineConfig({
       cssMinify: true,
     },
   },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      serialize: (item) => ({
+        ...item,
+        url: publicUrl(new URL(item.url).pathname).replace(/\/$/, ""),
+      }),
+    }),
+  ],
 });

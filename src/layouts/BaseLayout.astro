@@ -4,15 +4,12 @@ import Head from "../components/Head.astro";
 import Header from "../layouts/Nav.astro";
 import Footer from "../layouts/Footer.astro";
 import { ClientRouter } from "astro:transitions";
+import { isActingPath, pagePath } from "../sites";
 import "../styles/global.css";
 // @ts-expect-error - side-effect CSS import, no type declarations
 import "@fontsource-variable/montserrat";
 
-const pathname = Astro.url.pathname;
-const theme =
-  pathname === "/acting" || pathname.startsWith("/acting/")
-    ? "acting"
-    : "earthy";
+const theme = isActingPath(pagePath(Astro.url)) ? "acting" : "earthy";
 ---
 
 <!doctype html>
@@ -21,7 +18,9 @@ const theme =
     <Head title={title} description={description} />
     <ClientRouter />
   </head>
-  <body class="size-full font-light bg-bg text-fg bg-[image:var(--bg-gradient)]">
+  <body
+    class="size-full font-light bg-bg text-fg bg-[image:var(--bg-gradient)]"
+  >
     <Header />
     <main class="bg-bg">
       <slot />

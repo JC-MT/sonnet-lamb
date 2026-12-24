@@ -1,19 +1,23 @@
 ---
+import { ACTING_ORIGIN, isActingPath, pagePath, publicUrl } from "../sites";
 const { title, description, image, imageAlt } = Astro.props;
-const siteUrl = Astro.site!.href.replace(/\/$/, "");
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
-const ogImageUrl = new URL(image ?? "/assets/doula/og-image.jpg", Astro.site)
-  .href;
-const isActing = Astro.url.pathname.startsWith("/acting");
+const isActing = isActingPath(pagePath(Astro.url));
+const siteUrl = isActing ? ACTING_ORIGIN : Astro.site!.href.replace(/\/$/, "");
+const canonicalUrl = publicUrl(pagePath(Astro.url));
+const siteName = isActing ? "Sonnet Lamb, Actor" : "Sonnet Lamb, Birth Doula";
+const defaultOgImage = isActing
+  ? "/assets/acting/og-image.jpg"
+  : "/assets/doula/og-image.jpg";
+const ogImageUrl = new URL(image ?? defaultOgImage, siteUrl).href;
 
 const siteTitle = !title
   ? "Sonnet Lamb"
   : isActing
-    ? `Sonnet Lamb | ${title}`
+    ? `${title} | Sonnet Lamb`
     : title;
 
 const defaultOgImageAlt = isActing
-  ? "Sonnet Lamb - Singer, Actor, Dancer"
+  ? "Headshot of Sonnet Lamb - Singer, Actor, Dancer"
   : "Newborn baby in a yellow sun romper - Sonnet Lamb, Christian Birth Doula NYC";
 const ogImageAlt = imageAlt ?? defaultOgImageAlt;
 
@@ -37,7 +41,7 @@ const jsonLd = isActing
   ? {
       ...sharedSchema,
       "@type": "Person",
-      "@id": `${siteUrl}/acting#person`,
+      "@id": `${siteUrl}#person`,
       name: "Sonnet Lamb",
       jobTitle: "Singer, Actor, Dancer",
       description:
@@ -66,7 +70,7 @@ const jsonLd = isActing
 <title>{siteTitle}</title>
 <meta name="description" content={description} />
 
-<meta property="og:site_name" content="Sonnet Lamb" />
+<meta property="og:site_name" content={siteName} />
 <meta property="og:locale" content="en_US" />
 <meta property="og:title" content={siteTitle} />
 <meta property="og:type" content="website" />
