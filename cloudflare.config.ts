@@ -8,8 +8,8 @@ export default defineConfig(() => ({
   worker: {
     name: "sonnet-website",
     compatibilityDate: "2026-12-01",
-    // Serves the acting pages on acting.sonnetlamb.com. Both domains are set up in
-    // the Cloudflare dashboard.
+    // Serves the acting pages on acting.sonnetlamb.com. The domains are set up
+    // in Cloudflare, not here (see README).
     entrypoint: "./src/worker.ts",
     assets: {
       // Matches the old Netlify `/* /index.html 200` rule: unknown URLs serve the homepage.

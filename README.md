@@ -7,7 +7,7 @@ Hosted on Cloudflare Workers. Deploy with `yarn deploy`, or push to `main` once 
 - `sonnetlamb.com` is the doula site.
 - `acting.sonnetlamb.com` is the acting site. Its pages live in `src/pages/acting`, and `src/worker.ts` serves them without the `/acting` prefix.
 
-Both are custom domains on the `sonnet-website` Worker, set up in the Cloudflare dashboard. New acting pages must be added to `ACTING_LINKS` in `src/sites.ts`.
+Both run on the `sonnet-website` Worker, and neither is in `cloudflare.config.ts`: the acting site is a custom domain, and the doula site is a Worker route with placeholder DNS records. New acting pages must be added to `ACTING_LINKS` in `src/sites.ts`.
 
 Previews have no acting subdomain, so use `/acting` there. Locally, use `/acting` or `acting.localhost`.
 
